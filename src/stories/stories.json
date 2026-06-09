@@ -1,0 +1,11 @@
+[
+  {"id":"dark-room","title":"暗室","author":"AI","description":"你在一间黑暗的房间里醒来...","estimatedTime":"3min","tags":["悬疑","密室"]},
+  {"id":"midnight-call","title":"午夜来电","author":"AI","description":"你的手机在午夜响起...","estimatedTime":"5min","tags":["悬疑","都市"]},
+  {"id":"the-last-train","title":"末班列车","author":"AI","description":"你错过了末班车，但站台上还有一个人...","estimatedTime":"4min","tags":["奇幻","都市"]},
+  {"id":"the-mirror","title":"镜中人","author":"AI","description":"你在镜子里看到了一个不是你的人...","estimatedTime":"4min","tags":["悬疑","超自然"]},
+  {"id":"the-garden","title":"秘密花园","author":"AI","description":"你发现了一扇通往神秘花园的门...","estimatedTime":"4min","tags":["奇幻","治愈"]},
+  {"id":"the-clock","title":"停摆的钟","author":"AI","description":"你房间里的钟突然停了，但外面的时间还在流逝...","estimatedTime":"4min","tags":["科幻","悬疑"]},
+  {"id":"the-library","title":"无尽图书馆","author":"AI","description":"你走进了一座永远走不到尽头的图书馆...","estimatedTime":"5min","tags":["奇幻","哲学"]},
+  {"id":"the-island","title":"孤岛","author":"AI","description":"你在一座荒岛上醒来，身边只有一把刀...","estimatedTime":"5min","tags":["生存","冒险"]},
+  {"id":"重置","title":"重置","author":"AI","description":"我是一名记忆修复师，直到我发现自己的记忆也被篡改过...","estimatedTime":"15min","tags":["科幻","悬疑","反转"]}
+]

@@ -1,0 +1,46 @@
+/* VERTICAL SLICE - NOT FOR PRODUCTION */
+/* Validation Question: 一个从零开始的玩家，能否在3分钟内体验到"我的选择塑造了故事"的核心幻想？ */
+/* Date: 2026-06-05 */
+
+:root {
+  /* ─── 色彩系统 ─── */
+  --color-text: #3A3530;
+  --color-background: #F5F0E8;
+  --color-accent: #B8860B;
+  --color-system: #6B7B8D;
+  --color-error: #8B4513;
+
+  /* ─── 排版 ─── */
+  --font-primary: Georgia, 'Times New Roman', serif;
+  --text-body: 1rem;
+  --text-l1: 1.75rem;
+  --text-l2: 1.5rem;
+  --text-l3: 1rem;
+  --text-l5: 0.875rem;
+  --leading-body: 1.8;
+  --leading-choice: 1.6;
+
+  /* ─── 间距 ─── */
+  --spacing-paragraph: 1.2em;
+  --spacing-choice: 12px;
+  --spacing-scene: 32px;
+
+  /* ─── 形状语言 ─── */
+  --border-present: 1px solid rgba(0,0,0,0.15);
+  --border-emphasis: 1.5px solid rgba(0,0,0,0.25);
+  --bg-present: rgba(0,0,0,0.06);
+  --bg-emphasis: rgba(0,0,0,0.10);
+  --radius-present: 4px;
+  --radius-emphasis: 6px;
+
+  /* ─── 动画 ─── */
+  --duration-quick: 200ms;
+  --duration-normal: 400ms;
+  --duration-slow: 600ms;
+  --duration-dramatic: 800ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* ─── 布局 ─── */
+  --max-width: 680px;
+}

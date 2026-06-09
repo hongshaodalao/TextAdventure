@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI驱动的互动小说引擎——用选择塑造你的故事">
+  <title>TextAdventure — AI故事互动小说</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <style>
+    /* ─── 基础样式 ─── */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      font-family: Georgia, 'Times New Roman', serif;
+      color: #2C2417;
+      background: linear-gradient(180deg, #FAF6F0 0%, #F0E8DA 100%);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+    ::selection { background: rgba(196, 155, 42, 0.2); }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #D4C9BA; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #8B7D6B; }
+
+    /* ─── 主菜单 ─── */
+    #main-menu {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 5vh 16px;
+      background: linear-gradient(135deg, #FAF6F0 0%, #F0E8DA 50%, #E8DCC8 100%);
+      z-index: 200;
+      overflow-y: auto;
+    }
+    .menu-content {
+      text-align: center;
+      max-width: 420px;
+      width: 100%;
+      padding: 32px 24px;
+      background: rgba(255,255,255,0.85);
+      border-radius: 16px;
+      border: 1px solid #E8DFD4;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+      margin-bottom: 5vh;
+    }
+    .menu-title {
+      font-size: 2.5rem;
+      color: #2C2417;
+      margin-bottom: 8px;
+      letter-spacing: 0.08em;
+    }
+    .menu-subtitle {
+      font-size: 1rem;
+      color: #8B7D6B;
+      margin-bottom: 40px;
+      font-style: italic;
+    }
+    #menu-buttons {
+      max-height: 60vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .menu-btn {
+      display: block;
+      width: 100%;
+      padding: 14px 24px;
+      margin-bottom: 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: #2C2417;
+      background: #fff;
+      border: 1.5px solid #E8DFD4;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .menu-btn:hover { background: #F5EFE4; border-color: #C49B2A; transform: translateY(-2px); }
+    .menu-btn.primary {
+      background: linear-gradient(135deg, #C49B2A, #A6841E);
+      color: #fff;
+      border-color: #C49B2A;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    .menu-btn.primary:hover { background: linear-gradient(135deg, #D4A82E, #C49B2A); }
+    .menu-info { color: #8B7D6B; font-size: 0.85rem; margin-top: 32px; }
+
+    /* ─── 游戏界面 ─── */
+    #game { display: none; }
+    .toolbar {
+      position: fixed;
+      top: 0; right: 0;
+      display: flex; gap: 8px;
+      padding: 12px 16px;
+      z-index: 100;
+      background: rgba(250,246,240,0.9);
+      border-bottom-left-radius: 12px;
+      border: 1px solid #E8DFD4;
+      border-top: none; border-right: none;
+    }
+    .toolbar-btn {
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      background: #fff;
+      border: 1px solid #E8DFD4;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .toolbar-btn:hover { background: #F5EFE4; border-color: #C49B2A; }
+    .story-container {
+      max-width: 680px;
+      margin: 80px auto 100px;
+      padding: 32px 24px;
+      overflow-y: auto;
+    }
+    #story-text p {
+      font-size: 1.05rem;
+      line-height: 1.85;
+      margin-bottom: 1.3em;
+      text-align: justify;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeIn 0.5s ease forwards;
+    }
+    #story-text p:nth-child(1) { animation-delay: 0.1s; }
+    #story-text p:nth-child(2) { animation-delay: 0.2s; }
+    #story-text p:nth-child(3) { animation-delay: 0.3s; }
+    #story-text p:nth-child(4) { animation-delay: 0.4s; }
+    #story-text p:nth-child(5) { animation-delay: 0.5s; }
+    @keyframes fadeIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    #story-text p:first-child::first-letter {
+      font-size: 1.8em;
+      float: left;
+      line-height: 1;
+      margin-right: 6px;
+      color: #C49B2A;
+      font-weight: 700;
+    }
+    .choice-btn {
+      display: block;
+      width: 100%;
+      padding: 14px 20px;
+      margin-bottom: 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: #2C2417;
+      background: #fff;
+      border: 1.5px solid #E8DFD4;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+      min-height: 52px;
+      transition: all 0.2s;
+      opacity: 0;
+      transform: translateX(-10px);
+      animation: slideIn 0.3s ease forwards;
+    }
+    .choice-btn:nth-child(1) { animation-delay: 0.1s; }
+    .choice-btn:nth-child(2) { animation-delay: 0.2s; }
+    .choice-btn:nth-child(3) { animation-delay: 0.3s; }
+    .choice-btn:nth-child(4) { animation-delay: 0.4s; }
+    @keyframes slideIn {
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .choice-btn:hover {
+      background: #F8F3EB;
+      border-color: #C49B2A;
+      transform: translateX(4px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .choice-btn.disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+    .ending-label {
+      font-size: 1.2rem;
+      color: #C49B2A;
+      margin-top: 32px;
+      font-weight: 600;
+      padding: 16px;
+      background: rgba(196,155,42,0.08);
+      border-radius: 10px;
+      border: 1px solid rgba(196,155,42,0.2);
+    }
+    .toast {
+      position: fixed;
+      top: 16px; left: 50%;
+      transform: translateX(-50%);
+      padding: 12px 24px;
+      background: #B85C38;
+      color: #fff;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      z-index: 1000;
+      animation: slideDown 0.3s ease;
+    }
+    .toast.success { background: #4A7C59; }
+    @keyframes slideDown {
+      from { transform: translateX(-50%) translateY(-20px); opacity: 0; }
+      to { transform: translateX(-50%) translateY(0); opacity: 1; }
+    }
+    .loading {
+      text-align: center;
+      padding: 32px;
+      color: #8B7D6B;
+      font-style: italic;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+
+    /* ─── 深色模式 ─── */
+    body.dark {
+      color: #E8DFD4;
+      background: linear-gradient(180deg, #1a1612 0%, #2c2417 100%);
+    }
+    body.dark .menu-content { background: rgba(44,36,23,0.9); border-color: #3d3226; }
+    body.dark .menu-btn { background: #2c2417; color: #E8DFD4; border-color: #3d3226; }
+    body.dark .menu-btn:hover { background: #3d3226; border-color: #C49B2A; }
+    body.dark .menu-btn.primary { background: linear-gradient(135deg, #C49B2A, #A6841E); color: #fff; }
+    body.dark .toolbar { background: rgba(26,22,18,0.9); border-color: #3d3226; }
+    body.dark .toolbar-btn { background: #2c2417; color: #E8DFD4; border-color: #3d3226; }
+    body.dark .toolbar-btn:hover { background: #3d3226; border-color: #C49B2A; }
+    body.dark .choice-btn { background: #2c2417; color: #E8DFD4; border-color: #3d3226; }
+    body.dark .choice-btn:hover { background: #3d3226; border-color: #C49B2A; }
+    body.dark .toast { background: #B85C38; }
+    body.dark #story-text p:first-child::first-letter { color: #C49B2A; }
+
+    /* ─── 深色模式切换按钮 ─── */
+    .theme-toggle {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.1);
+      border: 1px solid rgba(0,0,0,0.2);
+      cursor: pointer;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      transition: all 0.2s;
+    }
+    body.dark .theme-toggle { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); }
+    .theme-toggle:hover { transform: scale(1.1); }
+
+  </style>
+</head>
+<body>
+  <!-- 主菜单 -->
+  <div id="main-menu">
+    <div class="menu-content">
+      <h1 class="menu-title">TextAdventure</h1>
+      <p class="menu-subtitle">AI 驱动的互动小说引擎</p>
+      <div id="menu-buttons"></div>
+      <div class="menu-info">
+        <p>每一个选择都塑造着叙事的走向</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 游戏界面 -->
+  <div id="game">
+    <header class="toolbar">
+      <button class="toolbar-btn" id="btn-menu">🏠 菜单</button>
+      <button class="toolbar-btn" id="btn-share">📤 分享</button>
+    </header>
+    <main class="story-container">
+      <div id="story-text"></div>
+      <div id="choices"></div>
+    </main>
+  </div>
+
+  <!-- 深色模式切换 -->
+  <button class="theme-toggle" id="theme-toggle" aria-label="切换深色模式">🌙</button>
+
+  <script type="module" src="js/app.js?v=3"></script>
+  <script>
+    // 注销所有 Service Worker，禁用离线缓存
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(registrations => {
+        registrations.forEach(registration => registration.unregister());
+      });
+      // 清除所有缓存
+      if ('caches' in window) {
+        caches.keys().then(names => names.forEach(name => caches.delete(name)));
+      }
+    }
+  </script>
+</body>
+</html>

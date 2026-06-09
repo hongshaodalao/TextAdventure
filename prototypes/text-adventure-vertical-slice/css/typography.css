@@ -1,0 +1,23 @@
+/* VERTICAL SLICE - NOT FOR PRODUCTION */
+
+.story-text p {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  margin-bottom: var(--spacing-paragraph);
+}
+
+.story-text p.dialogue {
+  font-style: italic;
+  padding-left: 1em;
+}
+
+.story-text p.system {
+  color: var(--color-system);
+  font-size: var(--text-l5);
+}
+
+#scene-title {
+  font-size: var(--text-l2);
+  margin-bottom: var(--spacing-scene);
+  color: var(--color-system);
+}

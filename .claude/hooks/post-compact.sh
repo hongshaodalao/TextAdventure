@@ -1,19 +1,16 @@
-#!/usr/bin/env bash
-# post-compact.sh — fires after conversation compaction
-# Reminds Claude to restore session state from the file-backed checkpoint.
+#!/bin/bash
+# post-compact.sh — compact 后提醒恢复上下文
+set -euo pipefail
 
-ACTIVE="production/session-state/active.md"
+# 加载公共函数库
+source "$(dirname "$0")/lib/common.sh"
 
-echo "=== Context Restored After Compaction ==="
+ROOT=$(project_root)
+BOOK_DIR=$(discover_active_book)
 
-if [ -f "$ACTIVE" ]; then
-  SIZE=$(wc -l < "$ACTIVE" 2>/dev/null || echo "?")
-  echo "Session state file exists: $ACTIVE ($SIZE lines)"
-  echo "IMPORTANT: Read this file now to restore your working context."
-  echo "It contains: current task, decisions made, files in progress, open questions."
+if [ -n "$BOOK_DIR" ] && [ -f "$BOOK_DIR/追踪/上下文.md" ]; then
+  LINE_COUNT=$(wc -l < "$BOOK_DIR/追踪/上下文.md" | tr -d ' ')
+  echo "Context was compacted. Read ${BOOK_DIR#$ROOT/}/追踪/上下文.md ($LINE_COUNT lines) to restore writing context."
 else
-  echo "No session state file found at $ACTIVE"
-  echo "If you were mid-task, check production/session-logs/ for the last session audit."
+  echo "Context was compacted. Check 追踪/上下文.md to restore context."
 fi
-
-echo "========================================="

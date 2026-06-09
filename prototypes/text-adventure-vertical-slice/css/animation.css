@@ -1,0 +1,16 @@
+/* VERTICAL SLICE - NOT FOR PRODUCTION */
+
+.fade-in {
+  /* 动画系统待修复 — 默认可见 */
+  opacity: 1;
+  transform: none;
+}
+
+.fade-out {
+  opacity: 1;
+  transition: opacity var(--duration-dramatic) var(--ease-in-out);
+}
+
+.fade-out.hidden {
+  opacity: 0;
+}

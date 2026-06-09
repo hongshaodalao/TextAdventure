@@ -71,7 +71,37 @@ state_ownership: []
 #
 # pattern options: signal | direct_call | event_bus | shared_resource | rpc | none
 
-interfaces: []
+interfaces:
+  - contract: animation_system_api
+    status: active
+    pattern: direct_call
+    producer: animation-system
+    consumers:
+      - narrative-renderer
+      - ui-framework
+    adr: docs/architecture/adr-0007-animation-queue.md
+    api_signature: |
+      animate(element: HTMLElement, type: AnimationType, options?: AnimationOptions) → Promise<void>
+      animateSequence(animations: AnimationStep[]) → Promise<void>
+      cancelAll() → void
+      isAnimating() → boolean
+    referenced_by:
+      - docs/architecture/adr-0007-animation-queue.md
+    added: 2026-06-05
+    revised: ""
+
+  - contract: auto_scroll
+    status: active
+    pattern: direct_call
+    producer: narrative-renderer
+    consumers:
+      - narrative-renderer (internal: after renderScene, transitionToScene, renderChoices)
+    adr: docs/architecture/adr-0007-animation-queue.md
+    api_signature: "autoScroll(targetElement: HTMLElement) → void"
+    referenced_by:
+      - docs/architecture/adr-0007-animation-queue.md
+    added: 2026-06-05
+    revised: ""
 
 # Example:
 #

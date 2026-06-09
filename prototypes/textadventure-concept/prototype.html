@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: 如果用Markdown分支语法写一个带选择的故事，玩家会感觉选择有意义吗？ -->
+<!-- Date: 2026-06-04 -->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TextAdventure 原型 — 暗室</title>
+    <style>
+        :root {
+            --bg-color: #1a1a2e;
+            --text-color: #e0e0e0;
+            --accent-color: #e94560;
+            --accent-hover: #ff6b81;
+            --choice-bg: #16213e;
+            --choice-border: #0f3460;
+            --transition-duration: 0.6s;
+            --sidebar-width: 300px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Noto Serif SC', serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.8;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+            transition: padding-right 0.3s ease;
+        }
+
+        body.sidebar-open {
+            padding-right: calc(var(--sidebar-width) + 20px);
+        }
+
+        #story-container {
+            max-width: 680px;
+            width: 100%;
+        }
+
+        #scene-title {
+            font-size: 1.4em;
+            color: var(--accent-color);
+            margin-bottom: 24px;
+            opacity: 0;
+            transform: translateY(10px);
+            animation: fadeIn var(--transition-duration) ease forwards;
+        }
+
+        #story-text {
+            font-size: 1.1em;
+            margin-bottom: 32px;
+            opacity: 0;
+            transform: translateY(10px);
+            animation: fadeIn var(--transition-duration) ease 0.2s forwards;
+        }
+
+        #story-text p {
+            margin-bottom: 16px;
+        }
+
+        #choices-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .choice-button {
+            background: var(--choice-bg);
+            border: 1px solid var(--choice-border);
+            color: var(--text-color);
+            padding: 16px 24px;
+            font-size: 1em;
+            font-family: 'Georgia', 'Noto Serif SC', serif;
+            text-align: left;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .choice-button:nth-child(1) { animation: fadeIn var(--transition-duration) ease 0.4s forwards; }
+        .choice-button:nth-child(2) { animation: fadeIn var(--transition-duration) ease 0.5s forwards; }
+        .choice-button:nth-child(3) { animation: fadeIn var(--transition-duration) ease 0.6s forwards; }
+
+        .choice-button:hover {
+            background: var(--choice-border);
+            border-color: var(--accent-color);
+            transform: translateX(8px);
+        }
+
+        .choice-button:active {
+            transform: translateX(8px) scale(0.98);
+        }
+
+        #ending-screen {
+            display: none;
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        #ending-title {
+            font-size: 1.6em;
+            color: var(--accent-color);
+            margin-bottom: 16px;
+        }
+
+        #ending-text {
+            font-size: 1.1em;
+            margin-bottom: 32px;
+            line-height: 1.8;
+        }
+
+        #choices-summary {
+            text-align: left;
+            background: var(--choice-bg);
+            border: 1px solid var(--choice-border);
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        #choices-summary h3 {
+            color: var(--accent-color);
+            margin-bottom: 16px;
+        }
+
+        #choices-summary ul {
+            list-style: none;
+        }
+
+        #choices-summary li {
+            padding: 8px 0;
+            border-bottom: 1px solid var(--choice-border);
+        }
+
+        #choices-summary li:last-child {
+            border-bottom: none;
+        }
+
+        #restart-button {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            font-size: 1.1em;
+            font-family: 'Georgia', 'Noto Serif SC', serif;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: background 0.3s ease;
+        }
+
+        #restart-button:hover {
+            background: var(--accent-hover);
+        }
+
+        /* ============================================================
+           SIDEBAR — Story Tree
+           ============================================================ */
+
+        #sidebar-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background: var(--choice-bg);
+            border: 1px solid var(--choice-border);
+            border-radius: 8px;
+            color: var(--text-color);
+            font-size: 1.2em;
+            cursor: pointer;
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        #sidebar-toggle:hover {
+            background: var(--choice-border);
+            border-color: var(--accent-color);
+        }
+
+        #sidebar {
+            position: fixed;
+            top: 0;
+            right: -320px;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: rgba(22, 33, 62, 0.98);
+            border-left: 1px solid var(--choice-border);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 70px 20px 20px 20px;
+            transition: right 0.3s ease;
+            scrollbar-width: thin;
+            scrollbar-color: var(--choice-border) transparent;
+        }
+
+        #sidebar.open {
+            right: 0;
+        }
+
+        #sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        #sidebar::-webkit-scrollbar-thumb {
+            background: var(--choice-border);
+            border-radius: 3px;
+        }
+
+        #sidebar h2 {
+            font-size: 1em;
+            color: var(--accent-color);
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--choice-border);
+        }
+
+        /* Tree Styles */
+
+        .tree-node {
+            margin-left: 0;
+            margin-bottom: 4px;
+        }
+
+        .tree-node .tree-node {
+            margin-left: 16px;
+            border-left: 1px solid var(--choice-border);
+            padding-left: 12px;
+        }
+
+        .tree-node-content {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.85em;
+            color: rgba(224, 224, 224, 0.6);
+        }
+
+        .tree-node-content:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-color);
+        }
+
+        .tree-node-content.current {
+            background: rgba(233, 69, 96, 0.15);
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .tree-node-content.visited {
+            color: var(--text-color);
+        }
+
+        .tree-node-content.ending {
+            color: var(--accent-color);
+        }
+
+        .tree-node-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(224, 224, 224, 0.3);
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .tree-node-content.current .tree-node-indicator {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .tree-node-content.visited .tree-node-indicator {
+            background: rgba(224, 224, 224, 0.4);
+            border-color: rgba(224, 224, 224, 0.4);
+        }
+
+        .tree-node-content.ending .tree-node-indicator {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .tree-node-label {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tree-node-choices {
+            margin-top: 2px;
+        }
+
+        .tree-choice-label {
+            font-size: 0.75em;
+            color: rgba(224, 224, 224, 0.4);
+            padding: 2px 10px 2px 26px;
+            display: block;
+        }
+
+        /* Legend */
+
+        .tree-legend {
+            margin-top: 20px;
+            padding-top: 12px;
+            border-top: 1px solid var(--choice-border);
+            font-size: 0.75em;
+            color: rgba(224, 224, 224, 0.4);
+        }
+
+        .tree-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .tree-legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .tree-legend-dot.unvisited {
+            border: 1.5px solid rgba(224, 224, 224, 0.3);
+        }
+
+        .tree-legend-dot.visited-dot {
+            background: rgba(224, 224, 224, 0.4);
+        }
+
+        .tree-legend-dot.current-dot {
+            background: var(--accent-color);
+        }
+
+        .tree-legend-dot.ending-dot {
+            background: var(--accent-color);
+        }
+
+        /* Stats */
+
+        .tree-stats {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid var(--choice-border);
+            font-size: 0.8em;
+            color: rgba(224, 224, 224, 0.5);
+        }
+
+        .tree-stats-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <button id="sidebar-toggle" title="故事树">🌲</button>
+
+    <div id="sidebar">
+        <h2>📖 故事分支树</h2>
+        <div id="tree-container"></div>
+        <div class="tree-legend">
+            <div class="tree-legend-item">
+                <div class="tree-legend-dot unvisited"></div>
+                <span>未访问</span>
+            </div>
+            <div class="tree-legend-item">
+                <div class="tree-legend-dot visited-dot"></div>
+                <span>已访问</span>
+            </div>
+            <div class="tree-legend-item">
+                <div class="tree-legend-dot current-dot"></div>
+                <span>当前位置</span>
+            </div>
+            <div class="tree-legend-item">
+                <div class="tree-legend-dot ending-dot"></div>
+                <span>结局</span>
+            </div>
+        </div>
+        <div class="tree-stats">
+            <div class="tree-stats-row">
+                <span>已访问场景</span>
+                <span id="stats-visited">0 / 0</span>
+            </div>
+            <div class="tree-stats-row">
+                <span>已做选择</span>
+                <span id="stats-choices">0</span>
+            </div>
+            <div class="tree-stats-row">
+                <span>已发现结局</span>
+                <span id="stats-endings">0 / 0</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="story-container">
+        <div id="game-screen">
+            <h1 id="scene-title"></h1>
+            <div id="story-text"></div>
+            <div id="choices-container"></div>
+        </div>
+        <div id="ending-screen">
+            <h1 id="ending-title"></h1>
+            <div id="ending-text"></div>
+            <div id="choices-summary">
+                <h3>你的选择</h3>
+                <ul id="choices-list"></ul>
+            </div>
+            <button id="restart-button">重新开始</button>
+        </div>
+    </div>
+
+    <script>
+    // PROTOTYPE - NOT FOR PRODUCTION
+    // Question: 如果用Markdown分支语法写一个带选择的故事，玩家会感觉选择有意义吗？
+    // Date: 2026-06-04
+
+    // ============================================================
+    // MARKDOWN BRANCH SYNTAX PARSER
+    // ============================================================
+
+    function parseStoryMarkdown(markdown) {
+        const scenes = {};
+        let currentScene = null;
+        let currentText = [];
+        let currentChoices = [];
+
+        const lines = markdown.split('\n');
+
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i].trim();
+
+            if (line.startsWith('## 场景:')) {
+                if (currentScene) {
+                    scenes[currentScene] = {
+                        text: currentText.join('\n').trim(),
+                        choices: currentChoices
+                    };
+                }
+                currentScene = line.replace('## 场景:', '').trim();
+                currentText = [];
+                currentChoices = [];
+                continue;
+            }
+
+            if (line.startsWith('## 结局:')) {
+                if (currentScene) {
+                    scenes[currentScene] = {
+                        text: currentText.join('\n').trim(),
+                        choices: currentChoices
+                    };
+                }
+                currentScene = line.replace('## 结局:', '').trim();
+                currentText = [];
+                currentChoices = [];
+                scenes[currentScene] = { isEnding: true };
+                continue;
+            }
+
+            const choiceMatch = line.match(/^- \[(.+?)\]\(#(.+?)\)$/);
+            if (choiceMatch && currentScene) {
+                currentChoices.push({
+                    text: choiceMatch[1],
+                    target: choiceMatch[2]
+                });
+                continue;
+            }
+
+            if (currentScene && line !== '') {
+                currentText.push(line);
+            }
+        }
+
+        if (currentScene) {
+            if (scenes[currentScene] && scenes[currentScene].isEnding) {
+                scenes[currentScene].text = currentText.join('\n').trim();
+            } else {
+                scenes[currentScene] = {
+                    text: currentText.join('\n').trim(),
+                    choices: currentChoices
+                };
+            }
+        }
+
+        return scenes;
+    }
+
+    // ============================================================
+    // TREE BUILDER — 构建故事树形结构
+    // ============================================================
+
+    function buildStoryTree(scenes) {
+        // 找到所有被引用的节点（有父节点的）
+        const hasParent = new Set();
+        for (const sceneId of Object.keys(scenes)) {
+            const scene = scenes[sceneId];
+            if (scene.choices) {
+                scene.choices.forEach(c => hasParent.add(c.target));
+            }
+        }
+
+        // 找到根节点（没有父节点的场景）
+        const roots = [];
+        for (const sceneId of Object.keys(scenes)) {
+            if (!hasParent.has(sceneId)) {
+                roots.push(sceneId);
+            }
+        }
+
+        // 如果没有找到根节点，使用第一个场景
+        if (roots.length === 0 && Object.keys(scenes).length > 0) {
+            roots.push(Object.keys(scenes)[0]);
+        }
+
+        // 递归构建树，防止循环引用
+        function buildNode(sceneId, visited = new Set()) {
+            const scene = scenes[sceneId];
+            if (!scene) return null;
+
+            const node = {
+                id: sceneId,
+                isEnding: scene.isEnding || false,
+                choices: [],
+                children: []
+            };
+
+            if (scene.choices) {
+                scene.choices.forEach(choice => {
+                    const choiceNode = {
+                        label: choice.text,
+                        target: choice.target
+                    };
+                    node.choices.push(choiceNode);
+
+                    // 防止循环引用
+                    if (!visited.has(choice.target)) {
+                        visited.add(choice.target);
+                        const child = buildNode(choice.target, visited);
+                        if (child) {
+                            node.children.push(child);
+                        }
+                    }
+                });
+            }
+
+            return node;
+        }
+
+        return roots.map(rootId => {
+            const visited = new Set([rootId]);
+            return buildNode(rootId, visited);
+        }).filter(Boolean);
+    }
+
+    // ============================================================
+    // SAMPLE STORY — 暗室 (The Dark Room)
+    // ============================================================
+
+    const sampleStory = `
+## 场景: start
+
+你在一间黑暗的房间里醒来。空气中弥漫着潮湿和寒冷的气息。
+
+你什么都不记得——不知道自己是谁，不知道为什么在这里。
+
+房间很暗，但你能隐约看到几样东西：一扇紧闭的门，一扇蒙着灰尘的窗户，还有一个破旧的书架。
+
+- [走向门口](#door)
+- [走向窗户](#window)
+- [查看书架](#bookshelf)
+
+## 场景: door
+
+你走向门口，伸手触摸到冰冷的金属门把手。
+
+你转动门把手——门是锁着的。你用力推了几下，门纹丝不动。
+
+门上有一个小小的钥匙孔。透过它，你隐约能看到外面有微弱的光。
+
+- [尝试撞门](#break-door)
+- [回到房间中央](#start)
+
+## 场景: window
+
+你走向窗户，用手擦去玻璃上的灰尘。
+
+外面下着大雨。闪电偶尔照亮天空，你看到远处有一座模糊的建筑轮廓。
+
+窗户被钉死了，无法打开。但你注意到窗台上有一个小小的金属物体。
+
+- [拿起金属物体](#take-key)
+- [回到房间中央](#start)
+
+## 场景: bookshelf
+
+你走向书架。上面落满了灰尘，只有几本书还立在那里。
+
+你随手拿起一本——封面已经模糊不清，但你翻到一页，上面写着一段话：
+
+"记忆是牢笼，也是钥匙。当你忘记一切，你才能看到真相。"
+
+书架的最底层，有一个小小的抽屉。
+
+- [打开抽屉](#open-drawer)
+- [继续看书](#read-more)
+- [回到房间中央](#start)
+
+## 场景: take-key
+
+你拿起窗台上的金属物体——是一把旧钥匙，表面已经生锈。
+
+你不知道它能打开什么，但直觉告诉你，它可能很重要。
+
+- [用钥匙去开门](#use-key)
+- [继续探索房间](#start)
+
+## 场景: open-drawer
+
+你拉开抽屉。里面有一张泛黄的纸条，上面用潦草的字迹写着：
+
+"出口在门后。但只有忘记恐惧的人才能通过。"
+
+纸条的背面画着一个简单的图案——一个圆圈，中间有一个点。
+
+- [把纸条收好](#keep-note)
+- [回到房间中央](#start)
+
+## 场景: read-more
+
+你继续翻阅那本书。书页已经发黄，字迹模糊。
+
+你找到了另一段话：
+
+"这个房间会记住你所有的选择。每一个决定，都在塑造你的命运。"
+
+你感到一阵寒意。这本书似乎在对你说些什么。
+
+- [合上书](#start)
+- [把书带走](#take-book)
+
+## 场景: take-book
+
+你把书揣进怀里。虽然不知道为什么，但你觉得这本书很重要。
+
+也许它能帮你理解这个地方。
+
+- [继续探索](#start)
+
+## 场景: keep-note
+
+你把纸条折好放进口袋。那个图案——圆圈中间一个点——在你脑海中挥之不去。
+
+- [继续探索](#start)
+
+## 场景: break-door
+
+你后退几步，然后用力撞向门。
+
+"砰！"门发出沉重的响声，但没有打开。你的肩膀隐隐作痛。
+
+你又试了几次，门依然纹丝不动。这扇门比你想象的要坚固得多。
+
+也许需要钥匙。
+
+- [继续探索](#start)
+
+## 场景: use-key
+
+你把生锈的钥匙插进门上的锁孔。
+
+钥匙转动了。你听到"咔嗒"一声——门开了。
+
+门外是一条昏暗的走廊。远处有微弱的光。
+
+你深吸一口气，迈出了第一步。
+
+## 结局: ending-freedom
+
+你沿着走廊走啊走，光越来越亮。
+
+最终，你推开一扇门，刺眼的阳光让你睁不开眼。
+
+当你再次看清时，你发现自己站在一片广阔的草地上。天空湛蓝，微风拂面。
+
+你不记得自己是谁，但你知道——你自由了。
+
+**结局：自由之路**
+
+## 场景: start-after-key
+
+你回到房间中央。现在你有了钥匙，也许应该去试试那扇门。
+
+- [用钥匙开门](#use-key)
+- [再探索一下](#explore-more)
+
+## 场景: explore-more
+
+你环顾四周。这个房间还有什么你没注意到的吗？
+
+墙壁上有细微的划痕，像是有人用指甲刻下的。你凑近看——是一串数字："3-1-4"
+
+你不知道这意味着什么，但它让你感到不安。
+
+- [用钥匙开门](#use-key)
+
+## 场景: ending-trapped
+
+你决定不开门。也许门外更危险。
+
+你坐在房间的角落，抱着膝盖。时间一分一秒过去。
+
+你不知道过了多久——也许几小时，也许几天。你只知道，你再也没有离开过这个房间。
+
+**结局：困兽**
+`;
+
+    // ============================================================
+    // GAME ENGINE
+    // ============================================================
+
+    class TextAdventureEngine {
+        constructor() {
+            this.scenes = parseStoryMarkdown(sampleStory);
+            this.choiceHistory = [];
+            this.visitedScenes = new Set();
+            this.discoveredEndings = new Set();
+            this.currentScene = null;
+            this.sidebarOpen = false;
+
+            // DOM elements
+            this.gameScreen = document.getElementById('game-screen');
+            this.endingScreen = document.getElementById('ending-screen');
+            this.sceneTitle = document.getElementById('scene-title');
+            this.storyText = document.getElementById('story-text');
+            this.choicesContainer = document.getElementById('choices-container');
+            this.endingTitle = document.getElementById('ending-title');
+            this.endingText = document.getElementById('ending-text');
+            this.choicesList = document.getElementById('choices-list');
+            this.restartButton = document.getElementById('restart-button');
+            this.sidebarToggle = document.getElementById('sidebar-toggle');
+            this.sidebar = document.getElementById('sidebar');
+            this.treeContainer = document.getElementById('tree-container');
+            this.statsVisited = document.getElementById('stats-visited');
+            this.statsChoices = document.getElementById('stats-choices');
+            this.statsEndings = document.getElementById('stats-endings');
+
+            // Build tree structure
+            this.storyTree = buildStoryTree(this.scenes);
+            this.totalScenes = Object.keys(this.scenes).length;
+            this.totalEndings = Object.values(this.scenes).filter(s => s.isEnding).length;
+
+            // Event listeners
+            this.restartButton.addEventListener('click', () => this.restart());
+            this.sidebarToggle.addEventListener('click', () => this.toggleSidebar());
+
+            // Initialize
+            this.renderTree();
+            this.showScene('start');
+        }
+
+        // ============================================================
+        // SIDEBAR TOGGLE
+        // ============================================================
+
+        toggleSidebar() {
+            this.sidebarOpen = !this.sidebarOpen;
+            this.sidebar.classList.toggle('open', this.sidebarOpen);
+            document.body.classList.toggle('sidebar-open', this.sidebarOpen);
+        }
+
+        // ============================================================
+        // TREE RENDERING
+        // ============================================================
+
+        renderTree() {
+            this.treeContainer.innerHTML = '';
+            this.storyTree.forEach(root => {
+                const nodeEl = this.renderTreeNode(root);
+                if (nodeEl) this.treeContainer.appendChild(nodeEl);
+            });
+            this.updateStats();
+        }
+
+        renderTreeNode(node) {
+            if (!node) return null;
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'tree-node';
+
+            // Node content
+            const content = document.createElement('div');
+            content.className = 'tree-node-content';
+            content.dataset.sceneId = node.id;
+
+            const indicator = document.createElement('div');
+            indicator.className = 'tree-node-indicator';
+
+            const label = document.createElement('span');
+            label.className = 'tree-node-label';
+            label.textContent = this.getSceneDisplayName(node.id);
+
+            content.appendChild(indicator);
+            content.appendChild(label);
+
+            // Click to navigate
+            content.addEventListener('click', () => {
+                if (!this.scenes[node.id]?.isEnding) {
+                    this.showScene(node.id);
+                }
+            });
+
+            wrapper.appendChild(content);
+
+            // Choice labels and children
+            if (node.choices.length > 0) {
+                const choicesContainer = document.createElement('div');
+                choicesContainer.className = 'tree-node-choices';
+
+                node.choices.forEach((choice, index) => {
+                    // Choice label
+                    const choiceLabel = document.createElement('span');
+                    choiceLabel.className = 'tree-choice-label';
+                    choiceLabel.textContent = `↳ ${choice.label}`;
+                    choicesContainer.appendChild(choiceLabel);
+
+                    // Find child node
+                    const child = node.children.find(c => c.id === choice.target);
+                    if (child) {
+                        const childEl = this.renderTreeNode(child);
+                        if (childEl) choicesContainer.appendChild(childEl);
+                    } else {
+                        // Target node not in children (e.g., cycle reference)
+                        const refNode = document.createElement('div');
+                        refNode.className = 'tree-node';
+                        const refContent = document.createElement('div');
+                        refContent.className = 'tree-node-content';
+                        refContent.dataset.sceneId = choice.target;
+                        refContent.style.opacity = '0.5';
+                        const refIndicator = document.createElement('div');
+                        refIndicator.className = 'tree-node-indicator';
+                        const refLabel = document.createElement('span');
+                        refLabel.className = 'tree-node-label';
+                        refLabel.textContent = `↩ ${this.getSceneDisplayName(choice.target)}`;
+                        refContent.appendChild(refIndicator);
+                        refContent.appendChild(refLabel);
+                        refContent.addEventListener('click', () => {
+                            this.showScene(choice.target);
+                        });
+                        refNode.appendChild(refContent);
+                        choicesContainer.appendChild(refNode);
+                    }
+                });
+
+                wrapper.appendChild(choicesContainer);
+            }
+
+            return wrapper;
+        }
+
+        updateTreeHighlights() {
+            // Update all tree nodes
+            const allNodes = this.treeContainer.querySelectorAll('.tree-node-content');
+            allNodes.forEach(node => {
+                const sceneId = node.dataset.sceneId;
+                const isCurrent = sceneId === this.currentScene;
+                const isVisited = this.visitedScenes.has(sceneId);
+                const isEnding = this.scenes[sceneId]?.isEnding;
+
+                node.classList.toggle('current', isCurrent);
+                node.classList.toggle('visited', isVisited && !isCurrent);
+                node.classList.toggle('ending', isEnding && isVisited);
+            });
+        }
+
+        updateStats() {
+            this.statsVisited.textContent = `${this.visitedScenes.size} / ${this.totalScenes}`;
+            this.statsChoices.textContent = this.choiceHistory.length;
+            this.statsEndings.textContent = `${this.discoveredEndings.size} / ${this.totalEndings}`;
+        }
+
+        // ============================================================
+        // SCENE DISPLAY NAMES
+        // ============================================================
+
+        getSceneDisplayName(sceneId) {
+            const names = {
+                'start': '黑暗的房间',
+                'door': '紧锁的门',
+                'window': '蒙尘的窗户',
+                'bookshelf': '破旧的书架',
+                'take-key': '发现钥匙',
+                'open-drawer': '神秘的纸条',
+                'read-more': '书中的文字',
+                'take-book': '带走书籍',
+                'keep-note': '收好纸条',
+                'break-door': '撞门',
+                'use-key': '开门',
+                'explore-more': '深入探索',
+                'start-after-key': '回到房间（有钥匙）',
+                'ending-freedom': '自由之路',
+                'ending-trapped': '困兽'
+            };
+            return names[sceneId] || sceneId;
+        }
+
+        // ============================================================
+        // SCENE NAVIGATION
+        // ============================================================
+
+        showScene(sceneId) {
+            const scene = this.scenes[sceneId];
+            if (!scene) {
+                console.error(`Scene not found: ${sceneId}`);
+                return;
+            }
+
+            this.currentScene = sceneId;
+            this.visitedScenes.add(sceneId);
+
+            if (scene.isEnding) {
+                this.discoveredEndings.add(sceneId);
+                this.showEnding(sceneId);
+                this.updateTreeHighlights();
+                this.updateStats();
+                return;
+            }
+
+            // Show game screen
+            this.gameScreen.style.display = 'block';
+            this.endingScreen.style.display = 'none';
+
+            // Update title
+            this.sceneTitle.textContent = this.getSceneDisplayName(sceneId);
+
+            // Update text with paragraphs
+            this.storyText.innerHTML = scene.text
+                .split('\n')
+                .filter(line => line.trim())
+                .map(line => `<p>${line}</p>`)
+                .join('');
+
+            // Clear and rebuild choices
+            this.choicesContainer.innerHTML = '';
+
+            if (scene.choices && scene.choices.length > 0) {
+                scene.choices.forEach((choice, index) => {
+                    const button = document.createElement('button');
+                    button.className = 'choice-button';
+                    button.textContent = choice.text;
+                    button.addEventListener('click', () => {
+                        this.makeChoice(sceneId, choice.text, choice.target);
+                    });
+                    this.choicesContainer.appendChild(button);
+                });
+            }
+
+            // Re-trigger animations
+            this.sceneTitle.style.animation = 'none';
+            this.storyText.style.animation = 'none';
+            this.sceneTitle.offsetHeight;
+            this.sceneTitle.style.animation = '';
+            this.storyText.style.animation = '';
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Update tree
+            this.updateTreeHighlights();
+            this.updateStats();
+        }
+
+        makeChoice(fromScene, choiceText, toScene) {
+            this.choiceHistory.push({
+                scene: fromScene,
+                choice: choiceText,
+                target: toScene
+            });
+            this.showScene(toScene);
+        }
+
+        showEnding(endingId) {
+            this.gameScreen.style.display = 'none';
+            this.endingScreen.style.display = 'block';
+
+            const endingNames = {
+                'ending-freedom': '自由之路',
+                'ending-trapped': '困兽'
+            };
+
+            const endingDescriptions = {
+                'ending-freedom': '你找到了钥匙，打开了门，最终走向了自由。虽然你失去了记忆，但你获得了新生。',
+                'ending-trapped': '你选择了留在房间里，最终被恐惧困住。有时候，最大的敌人是我们自己的犹豫。'
+            };
+
+            this.endingTitle.textContent = `结局：${endingNames[endingId] || endingId}`;
+            this.endingText.textContent = endingDescriptions[endingId] || '';
+
+            // Show choice summary
+            this.choicesList.innerHTML = '';
+            this.choiceHistory.forEach(entry => {
+                const li = document.createElement('li');
+                li.textContent = `在「${this.getSceneDisplayName(entry.scene)}」选择了：${entry.choice}`;
+                this.choicesList.appendChild(li);
+            });
+        }
+
+        restart() {
+            this.choiceHistory = [];
+            this.visitedScenes.clear();
+            this.discoveredEndings.clear();
+            this.gameScreen.style.display = 'block';
+            this.endingScreen.style.display = 'none';
+            this.showScene('start');
+        }
+    }
+
+    // ============================================================
+    // INITIALIZE
+    // ============================================================
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const game = new TextAdventureEngine();
+    });
+    </script>
+</body>
+</html>
